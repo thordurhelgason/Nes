@@ -248,6 +248,22 @@ form .btn{margin-top:0;justify-self:start}
 .site-footer a{text-decoration:none;border-bottom:1px solid var(--line);word-break:break-word}
 .site-footer a:hover{border-color:var(--ink)}
 .site-footer .copy{max-width:var(--wrap);margin:2.5rem auto 0;padding:0 1.5rem;color:var(--muted);font-size:.9rem}
+.cookie-settings{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px solid var(--line)}
+.cookie-settings:hover{border-color:var(--ink)}
+
+/* --------------------------------------------------------------------------
+   Cookie banner
+   -------------------------------------------------------------------------- */
+.cookie-banner{
+  position:fixed;left:1.5rem;right:1.5rem;bottom:1.5rem;z-index:1000;
+  max-width:640px;margin:0 auto;padding:1.5rem 1.75rem;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 10px 40px rgba(0,0,0,.15);
+}
+.cookie-banner p{margin:0;line-height:1.6}
+.cookie-actions{display:flex;justify-content:flex-end;gap:.75rem;margin-top:1.25rem}
+.cookie-actions .btn{margin-top:0;min-width:8rem}
+.cookie-actions .cookie-decline{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 
 /* --------------------------------------------------------------------------
    Tablet
@@ -304,13 +320,16 @@ form .btn{margin-top:0;justify-self:start}
   .site-footer{padding:3rem 0}
   .site-footer .wrap{flex-direction:column;align-items:flex-start}
   .site-footer address{text-align:left}
+
+  .cookie-banner{left:1rem;right:1rem;bottom:1rem;padding:1.25rem}
+  .cookie-actions .btn{display:inline-block;width:auto;flex:1;margin-top:0}
 }
 
 /* --------------------------------------------------------------------------
    Print
    -------------------------------------------------------------------------- */
 @media print{
-  .site-header,.burger,.skip-link,.form-embed{display:none !important}
+  .site-header,.burger,.skip-link,.form-embed,.cookie-banner{display:none !important}
   main{padding-top:0}
   body{font-size:11pt}
   a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em}
