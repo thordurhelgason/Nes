@@ -132,6 +132,7 @@
 
         form.reset();
         if (note) note.textContent = 'Takk fyrir! Skilaboðin hafa verið send.';
+        if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
       }).catch(function (error) {
         console.error('Unable to submit the contact form to Formspree.', error);
         if (note) note.textContent =
@@ -148,4 +149,98 @@
      ---------------------------------------------------------------------- */
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ----------------------------------------------------------------------
+     Cookie consent + Meta Pixel
+     The pixel is only loaded after the visitor accepts. The due-diligence
+     page is excluded from tracking entirely.
+     ---------------------------------------------------------------------- */
+  var META_PIXEL_ID = '2514067822729518';
+  var CONSENT_KEY = 'nes-cookie-consent';
+
+  if (/\/areidanleikakonnun\.html$/i.test(window.location.pathname)) return;
+
+  var getConsent = function () {
+    try { return window.localStorage.getItem(CONSENT_KEY); } catch (err) { return null; }
+  };
+
+  var setConsent = function (value) {
+    try { window.localStorage.setItem(CONSENT_KEY, value); } catch (err) { /* storage unavailable */ }
+  };
+
+  var loadMetaPixel = function () {
+    if (window.fbq) {
+      window.fbq('consent', 'grant');
+      return;
+    }
+    /* Meta Pixel Code */
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s);
+    }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', META_PIXEL_ID);
+    window.fbq('track', 'PageView');
+    /* End Meta Pixel Code */
+  };
+
+  var banner = null;
+
+  var closeBanner = function () {
+    if (banner) {
+      banner.remove();
+      banner = null;
+    }
+  };
+
+  var showBanner = function () {
+    if (banner) return;
+    banner = document.createElement('div');
+    banner.className = 'cookie-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Vafrakökur');
+    banner.innerHTML =
+      '<p>Við notum vafrakökur til að bæta upplifun þína og mæla árangur markaðssetningar.</p>' +
+      '<div class="cookie-actions">' +
+        '<button type="button" class="btn cookie-decline">Hafna</button>' +
+        '<button type="button" class="btn cookie-accept">Samþykkja</button>' +
+      '</div>';
+
+    banner.querySelector('.cookie-accept').addEventListener('click', function () {
+      setConsent('granted');
+      closeBanner();
+      loadMetaPixel();
+    });
+
+    banner.querySelector('.cookie-decline').addEventListener('click', function () {
+      setConsent('denied');
+      closeBanner();
+      if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
+    });
+
+    document.body.appendChild(banner);
+  };
+
+  /* Footer link so visitors can change their choice at any time */
+  var copy = document.querySelector('.site-footer .copy');
+  if (copy) {
+    var settingsLink = document.createElement('button');
+    settingsLink.type = 'button';
+    settingsLink.className = 'cookie-settings';
+    settingsLink.textContent = 'Stillingar vafrakaka';
+    settingsLink.addEventListener('click', showBanner);
+    copy.appendChild(document.createTextNode(' · '));
+    copy.appendChild(settingsLink);
+  }
+
+  var consent = getConsent();
+  if (consent === 'granted') {
+    loadMetaPixel();
+  } else if (consent !== 'denied') {
+    showBanner();
+  }
 })();
